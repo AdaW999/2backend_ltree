@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="slate">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Console</title>
+<style>
+:root{
+  --g1:#859398; --g2:#283048; --scrim:rgba(6,9,14,.46); --accent:#9fd3ff;
+  --fg:#f2f6fa; --fg2:#aebac6; --fg3:#7b8794;
+  --line:rgba(255,255,255,.16); --panel:rgba(10,14,20,.60); --panel2:rgba(10,14,20,.76);
+  --danger:#ff6b5e; --warn:#ffc46b; --ok:#57e08a;
+  --r:6px; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html[data-theme="gold"]{ --g1:#e9d362; --g2:#333333; --scrim:rgba(12,10,4,.44); --accent:#ffe9a3; }
+html[data-theme="void"]{ --g1:#000000; --g2:#434343; --scrim:rgba(0,0,0,.34); --accent:#c3c9ff; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  color:var(--fg);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:#283048;
+  background-image:
+    radial-gradient(90% 60% at 50% -10%, rgba(255,255,255,.20), rgba(255,255,255,0) 60%),
+    linear-gradient(100deg,var(--g1),var(--g2),var(--g1));
+  background-size:100% 100%,220% 100%;
+  animation:pan 30s ease-in-out infinite alternate;
+  position:relative;
+}
+@keyframes pan{ from{background-position:0 0,0 0} to{background-position:0 0,100% 0} }
+body::before{ content:''; position:fixed; inset:0; background:var(--scrim); pointer-events:none; z-index:0; }
+body::after{
+  content:''; position:fixed; top:-30%; left:-40%; width:180%; height:170%;
+  pointer-events:none; z-index:0;
+  background:linear-gradient(108deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.30) 50%, rgba(255,255,255,0) 56%);
+  animation:glaze 11s ease-in-out infinite;
+}
+@keyframes glaze{ 0%{transform:translateX(-28%) skewX(-7deg);opacity:0} 14%{opacity:1} 62%{transform:translateX(28%) skewX(-7deg);opacity:1} 80%,100%{opacity:0} }
+@media (prefers-reduced-motion:reduce){ body{animation:none} body::after{display:none} }
+
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+
+/* lock */
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+#lock.hidden{display:none}
+.lock-card{width:100%;max-width:380px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:28px;backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.lock-card h1{font-size:18px;margin-bottom:6px}
+.lock-card p{color:var(--fg2);font-size:13px;margin-bottom:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--fg3);margin-bottom:6px;font-weight:700}
+.inp{width:100%;padding:10px 12px;background:rgba(0,0,0,.34);border:1px solid var(--line);border-radius:var(--r);outline:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,255,255,.16)}
+.btn{padding:10px 15px;border-radius:var(--r);font-weight:600;font-size:13px;background:rgba(255,255,255,.10);border:1px solid var(--line);transition:.15s;color:var(--fg)}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.20)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn-primary{background:#fff;border-color:#fff;color:#0b0f14}
+.btn-primary:hover:not(:disabled){filter:brightness(.94)}
+.btn-warn{background:rgba(255,196,107,.16);border-color:rgba(255,196,107,.45);color:#ffd79a}
+.btn-block{width:100%}
+.err{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
+
+/* shell */
+#app{display:none;grid-template-rows:auto 1fr;height:100vh;position:relative;z-index:1}
+#app.on{display:grid}
+header{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;backdrop-filter:blur(14px)}
+.brand{font-weight:700;letter-spacing:.3px}
+.brand span{color:var(--accent)}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);background:rgba(0,0,0,.30);border:1px solid var(--line);padding:4px 10px;border-radius:var(--r)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--fg3)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 2px rgba(87,224,138,.22)}
+.dot.wake{background:var(--warn);animation:blink 1s infinite}
+.dot.off{background:var(--danger)}
+@keyframes blink{50%{opacity:.25}}
+.tog{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tog button{padding:5px 9px;font-size:11.5px;color:var(--fg2)}
+.tog button.sel{background:#fff;color:#0b0f14;font-weight:700}
+
+main{display:grid;grid-template-columns:minmax(250px,310px) minmax(330px,410px) 1fr;overflow:hidden}
+@media(max-width:1200px){ main{grid-template-columns:minmax(250px,310px) 1fr;overflow-y:auto} #rightcol{grid-column:1/-1;border-top:1px solid var(--line);border-left:none} }
+@media(max-width:820px){ main{grid-template-columns:1fr} #listcol{max-height:42vh;border-right:none;border-bottom:1px solid var(--line)} #midcol{border-right:none;border-bottom:1px solid var(--line)} }
+
+#listcol{border-right:1px solid var(--line);overflow-y:auto;padding:12px}
+#midcol{border-right:1px solid var(--line);overflow-y:auto;padding:14px}
+#rightcol{overflow-y:auto;padding:14px}
+
+.sec-head{display:flex;align-items:center;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--fg3);font-weight:700;margin:14px 0 7px}
+.sec-head:first-child{margin-top:0}
+.count{background:rgba(0,0,0,.30);border:1px solid var(--line);border-radius:var(--r);padding:0 6px;color:var(--fg2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;margin-bottom:7px;cursor:pointer;transition:.15s;backdrop-filter:blur(10px)}
+.card:hover{border-color:rgba(255,255,255,.34)}
+.card.sel{border-color:#fff;background:rgba(255,255,255,.14)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sid{font-family:var(--mono);font-size:11.5px;color:var(--fg2)}
+.cname{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.meta{font-size:11px;color:var(--fg3);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.tag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.4px}
+.tag.pg{background:rgba(0,0,0,.30);color:var(--fg2);border:1px solid var(--line)}
+.tag.live{background:rgba(87,224,138,.16);color:#8ff0b3;border:1px solid rgba(87,224,138,.4)}
+.tag.idle{background:rgba(255,196,107,.14);color:#ffd79a;border:1px solid rgba(255,196,107,.34)}
+.tag.closed{background:rgba(255,107,94,.14);color:#ffa79e;border:1px solid rgba(255,107,94,.34)}
+.tag.dev{background:rgba(0,0,0,.30);color:var(--fg2);border:1px solid var(--line);text-transform:none;letter-spacing:0}
+.ack{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid transparent}
+.ack.pend{color:#ffd79a;border-color:rgba(255,196,107,.4);background:rgba(255,196,107,.14)}
+.ack.ok{color:#8ff0b3;border-color:rgba(87,224,138,.45);background:rgba(87,224,138,.16)}
+.ack.bad{color:#ffa79e;border-color:rgba(255,107,94,.45);background:rgba(255,107,94,.16);cursor:pointer}
+
+.empty{color:var(--fg3);font-size:13px;text-align:center;padding:40px 16px;line-height:1.7}
+.phead{display:flex;align-items:center;gap:9px;margin-bottom:3px}
+.phead h2{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmeta{font-family:var(--mono);font-size:11px;color:var(--fg3);margin-bottom:14px;word-break:break-all;line-height:1.7}
+.pmeta .dev{color:var(--fg2);font-family:inherit}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:11px;backdrop-filter:blur(10px)}
+.group h3{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--fg3);margin-bottom:10px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+textarea.inp{resize:vertical;min-height:70px;font-family:inherit}
+.voice{color:var(--fg3);font-size:11px;margin-top:7px;line-height:1.5}
+.expired{background:rgba(255,107,94,.12);border:1px solid rgba(255,107,94,.32);border-radius:var(--r);padding:10px 12px;font-size:12px;color:#ffa79e;margin-bottom:11px}
+.urlrow{display:flex;gap:7px}
+.urlrow .inp{flex:1;min-width:0}
+.paste{flex:0 0 auto;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.10);font-size:12px;font-weight:600;color:var(--fg2)}
+.chkrow{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:9px}
+.chkrow label{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--fg2);cursor:pointer}
+#toasts{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;z-index:200}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:3px solid #fff;padding:9px 13px;border-radius:var(--r);font-size:12.5px;max-width:320px;transform:translateX(130%);opacity:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .4s}
+.toast.in{transform:translateX(0);opacity:1}
+.toast.out{transform:translateX(-150%);opacity:0}
+.toast.err{border-left-color:var(--danger)}
+.toast.ok{border-left-color:var(--ok)}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lock-card">
+    <h1>Admin Console</h1>
+    <p>Enter the admin secret key to unlock.</p>
+    <div class="field">
+      <label for="key">Admin Secret Key</label>
+      <input id="key" class="inp" type="password" autocomplete="current-password" spellcheck="false">
+    </div>
+    <button id="unlock" class="btn btn-primary btn-block">Unlock</button>
+    <div class="err" id="lockerr"></div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="brand">Admin <span>Console</span></div>
+    <div class="pill"><span class="dot off" id="sdot"></span><span id="stxt">Offline</span></div>
+    <div class="spacer"></div>
+    <div class="tog">
+      <button data-th="slate" class="sel">Slate</button>
+      <button data-th="gold">Gold</button>
+      <button data-th="void">Void</button>
+    </div>
+    <button class="btn" id="refresh">Refresh</button>
+    <button class="btn" id="lockbtn">Lock</button>
+  </header>
+
+  <main>
+    <div id="listcol">
+      <div class="sec-head">Active <span class="count" id="c-active">0</span></div>
+      <div id="list-active"></div>
+      <div class="sec-head">Closed / Idle <span class="count" id="c-inactive">0</span></div>
+      <div id="list-inactive"></div>
+    </div>
+    <div id="midcol"></div>
+    <div id="rightcol"></div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+
+var LIVE_MS  = 2 * 60 * 1000;
+var STALE_MS = 45 * 60 * 1000;
+var ACK_MS   = 8000;
+var K = 'lt_admin_key';
+
+var S = { key:sessionStorage.getItem(K)||'', ws:null, authed:false, retry:0,
+  timer:null, keep:null, poll:null, sessions:[], sel:null, tick:null,
+  listSig:'', panelSig:'', panelSid:null, ack:{}, lastNav:{}, follow:null };
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function toast(msg, kind){
+  var t=document.createElement('div');
+  t.className='toast'+(kind?' '+kind:'');
+  t.textContent=msg;
+  $('toasts').appendChild(t);
+  requestAnimationFrame(function(){ t.classList.add('in'); });
+  setTimeout(function(){ t.classList.add('out'); t.classList.remove('in'); setTimeout(function(){t.remove();},420); }, 4600);
+}
+
+function deviceOf(ua){
+  ua=String(ua||'');
+  if(/android/i.test(ua)) return 'Android';
+  if(/iphone|ipod/i.test(ua)) return 'iOS';
+  if(/ipad/i.test(ua)) return 'iPad';
+  if(/windows/i.test(ua)) return 'Windows';
+  if(/macintosh|mac os x/i.test(ua)) return 'macOS';
+  if(/cros/i.test(ua)) return 'ChromeOS';
+  if(/linux/i.test(ua)) return 'Linux';
+  return 'Unknown';
+}
+
+function theme(name){
+  document.documentElement.dataset.theme = name;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-th]'), function(b){
+    b.classList.toggle('sel', b.getAttribute('data-th')===name);
+  });
+  localStorage.setItem('lt_admin_theme', name);
+}
+theme(localStorage.getItem('lt_admin_theme')||'slate');
+Array.prototype.forEach.call(document.querySelectorAll('[data-th]'), function(b){
+  b.onclick=function(){ theme(b.getAttribute('data-th')); };
+});
+
+function status(kind, text){
+  $('sdot').className='dot '+(kind==='on'?'on':kind==='wake'?'wake':'off');
+  $('stxt').textContent=text;
+}
+
+/* ── websocket ── */
+function connect(){
+  if(!S.key) return;
+  if(S.ws && (S.ws.readyState===0||S.ws.readyState===1)) return;
+
+  var proto = location.protocol==='https:'?'wss:':'ws:';
+  status('wake', S.retry>2?'Waking backend…':'Connecting…');
+
+  var ws;
+  try{ ws=new WebSocket(proto+'//'+location.host+'/ws/admin'); }
+  catch(e){ schedule(); return; }
+  S.ws=ws;
+
+  ws.onopen=function(){ ws.send(JSON.stringify({type:'auth', token:S.key})); };
+
+  ws.onmessage=function(ev){
+    var msg; try{ msg=JSON.parse(ev.data); }catch(e){ return; }
+
+    if(msg.type==='auth_error'){
+      $('lockerr').textContent = msg.reason==='timeout' ? 'Auth timed out. Try again.' : 'Key rejected. Try again.';
+      return;
+    }
+    if(msg.type==='auth_ok'){
+      S.authed=true; S.retry=0;
+      $('lockerr').textContent='';
+      status('on','Live');
+      $('lock').classList.add('hidden');
+      $('app').classList.add('on');
+      stopPoll();
+      ws.send(JSON.stringify({type:'admin_refresh_sessions'}));
+      return;
+    }
+    if(msg.type==='session_list'){ S.sessions=msg.sessions||[]; render(); return; }
+
+    if(msg.type==='admin_error'){ toast(msg.command+': '+(msg.message||'failed'),'err'); return; }
+    if(msg.type==='admin_navigated'){ onNavAck(msg); return; }
+    if(msg.type==='admin_modal_closed'){ toast('Modal closed','ok'); return; }
+
+    if(msg.type==='session_restarted'){
+      var prev = S.sessions.filter(function(s){ return s.session_id===msg.sessionId; })[0];
+      if(prev && prev.application_id){
+        S.follow = prev.application_id;
+        toast('Restarted — following new session','ok');
+      }
+      return;
+    }
+    if(msg.type==='step_approved'){ toast('Step approved','ok'); }
+    if(msg.type==='step_rejected'){ toast('Step rejected','ok'); }
+  };
+
+  ws.onclose=function(e){
+    S.ws=null;
+    var wasAuthed=S.authed;
+    S.authed=false;
+    if(e.code===4001){
+      sessionStorage.removeItem(K); S.key='';
+      if(S.timer){ clearTimeout(S.timer); S.timer=null; }
+      stopPoll(); status('off','Offline');
+      $('app').classList.remove('on'); $('lock').classList.remove('hidden');
+      if(!$('lockerr').textContent) $('lockerr').textContent='Key rejected. Try again.';
+      return;
+    }
+    if(wasAuthed){ status('wake','Reconnecting…'); startPoll(); }
+    schedule();
+  };
+
+  ws.onerror=function(){};
+}
+
+function schedule(){
+  if(S.timer) return;
+  var delay=Math.min(1000*Math.pow(1.7,S.retry),15000);
+  S.retry++;
+  if(S.retry>3) status('wake','Waking backend… (cold start)');
+  S.timer=setTimeout(function(){ S.timer=null; connect(); }, delay);
+}
+
+function send(obj){
+  if(!S.ws||S.ws.readyState!==1||!S.authed){ toast('Not connected','err'); return false; }
+  S.ws.send(JSON.stringify(obj));
+  return true;
+}
+
+function startKeep(){
+  if(S.keep) clearInterval(S.keep);
+  S.keep=setInterval(function(){
+    if(S.ws&&S.ws.readyState===1&&S.authed) S.ws.send(JSON.stringify({type:'admin_refresh_sessions'}));
+  },25000);
+}
+startKeep();
+
+/* ── REST fallback, normalised to the WS field shape ── */
+function startPoll(){
+  if(S.poll||!S.key) return;
+  S.poll=setInterval(function(){
+    if(S.ws&&S.ws.readyState===1) return;
+    fetch('/admin/sessions',{headers:{Authorization:'Bearer '+S.key}})
+      .then(function(r){
+        if(r.status===401){ toast('Key rejected','err'); stopPoll(); return null; }
+        return r.ok?r.json():null;
+      })
+      .then(function(d){
+        if(!d||!d.sessions) return;
+        S.sessions = d.sessions.map(function(s){
+          var wsLive = !!s.ws_connected;
+          var hbLive = !!s.heartbeat_live;
+          return Object.assign({}, s, {
+            _wsLive: wsLive, _hbLive: hbLive,
+            _status: wsLive?'online':(hbLive?'idle':'closed')
+          });
+        });
+        render();
+      })
+      .catch(function(){});
+  }, 60000);
+}
+function stopPoll(){ if(S.poll){ clearInterval(S.poll); S.poll=null; } }
+
+/* ── liveness ── */
+function ageStr(iso){
+  if(!iso) return 'never';
+  var ms=Date.now()-new Date(iso).getTime();
+  if(ms<60000) return Math.max(1,Math.round(ms/1000))+'s ago';
+  if(ms<3600000) return Math.round(ms/60000)+'m ago';
+  return Math.round(ms/3600000)+'h ago';
+}
+function beatMs(s){ return s.last_heartbeat ? Date.now()-new Date(s.last_heartbeat).getTime() : Infinity; }
+function isLive(s){ if(s._wsLive||s._status==='online') return true; return beatMs(s)<LIVE_MS; }
+function isVisible(s){ return beatMs(s)<STALE_MS || isLive(s); }
+function stateOf(s){
+  if(isLive(s)) return 'online';
+  if(s._status==='closed'||(!s._hbLive&&!s._wsLive)) return 'closed';
+  return 'idle';
+}
+
+/* ── nav ack ── */
+function onNavAck(m){
+  var a = S.ack[m.sessionId] || (S.ack[m.sessionId]={});
+  if(m.phase==='sent'||m.phase==='received'){ a.state='pend'; a.route=m.route; }
+  else if(m.phase==='landed'){
+    a.state='ok'; a.route=m.route;
+    if(a.t){ clearTimeout(a.t); a.t=null; }
+    setTimeout(function(){ if(S.ack[m.sessionId]&&S.ack[m.sessionId].state==='ok') S.ack[m.sessionId].state='done'; render(); }, 6000);
+  }
+  render();
+}
+
+function armAck(sid, page){
+  S.lastNav[sid]={page:page};
+  var a = S.ack[sid] || (S.ack[sid]={});
+  a.state='pend'; a.route=page;
+  if(a.t) clearTimeout(a.t);
+  a.t=setTimeout(function(){
+    if(a.state==='pend'){ a.state='bad'; toast('No confirmation from '+String(sid).slice(0,8)+'…','err'); render(); }
+  }, ACK_MS);
+}
+
+/* ── render ── */
+function listSig(){
+  return S.sessions.filter(isVisible).map(function(s){
+    return s.session_id+stateOf(s)+'|'+(s.current_page||'')+'|'+(s.current_step||'')+'|'+((S.ack[s.session_id]||{}).state||'');
+  }).join('~')+'@'+(S.sel||'');
+}
+function panelSig(s){
+  return s.session_id+'|'+stateOf(s)+'|'+(s.current_page||'')+'|'+(s.current_step||'');
+}
+
+function render(){
+  if(S.follow){
+    var hit = S.sessions.filter(function(s){ return s.application_id===S.follow; })[0];
+    if(hit){ S.sel = hit.session_id; S.follow=null; S.listSig=''; }
+  }
+  var sig=listSig();
+  if(sig!==S.listSig){ S.listSig=sig; renderList(); } else { updateAges(); }
+  renderPanel();
+}
+
+function updateAges(){
+  var nodes=document.querySelectorAll('[data-age]');
+  for(var i=0;i<nodes.length;i++){
+    var sid=nodes[i].getAttribute('data-age');
+    for(var j=0;j<S.sessions.length;j++){
+      if(S.sessions[j].session_id===sid){ nodes[i].textContent=ageStr(S.sessions[j].last_heartbeat); break; }
+    }
+  }
+}
+
+function card(s){
+  var st=stateOf(s);
+  var el=document.createElement('div');
+  el.className='card'+(S.sel===s.session_id?' sel':'');
+  var app=s.applications||{};
+
+  var top=document.createElement('div'); top.className='card-top';
+  var cn=document.createElement('div'); cn.className='cname';
+  cn.textContent=app.client_name||'Unknown client';
+  top.appendChild(cn); el.appendChild(top);
+
+  var sid=document.createElement('div'); sid.className='sid';
+  sid.textContent=String(s.session_id||'').slice(0,18)+'…';
+  el.appendChild(sid);
+
+  var meta=document.createElement('div'); meta.className='meta';
+  var dev=document.createElement('span'); dev.className='tag dev';
+  dev.textContent=deviceOf(s.user_agent); dev.title=s.user_agent||'';
+  meta.appendChild(dev);
+
+  var pg=document.createElement('span'); pg.className='tag pg';
+  pg.textContent=s.current_page||'unknown'; meta.appendChild(pg);
+
+  if(s.current_step){ var sp=document.createElement('span'); sp.className='tag pg'; sp.textContent=s.current_step; meta.appendChild(sp); }
+
+  var badge=document.createElement('span');
+  badge.className='tag '+(st==='online'?'live':st==='closed'?'closed':'idle');
+  badge.textContent=st; meta.appendChild(badge);
+
+  var a=S.ack[s.session_id];
+  if(a&&a.state&&a.state!=='done'){
+    var ak=document.createElement('span');
+    ak.className='ack '+(a.state==='pend'?'pend':a.state==='ok'?'ok':'bad');
+    ak.textContent = a.state==='pend' ? '… '+(a.route||'') : a.state==='ok' ? '✓ '+(a.route||'') : '✕ resend';
+    if(a.state==='bad'){
+      ak.title='No confirmation — click to re-send';
+      ak.onclick=function(e){ e.stopPropagation(); resendNav(s.session_id); };
+    }
+    meta.appendChild(ak);
+  }
+
+  var seen=document.createElement('span'); seen.setAttribute('data-age', s.session_id);
+  seen.textContent=ageStr(s.last_heartbeat); meta.appendChild(seen);
+
+  el.appendChild(meta);
+  el.onclick=function(){ S.sel=s.session_id; render(); };
+  return el;
+}
+
+function renderList(){
+  var active=[], other=[];
+  S.sessions.forEach(function(s){
+    if(!isVisible(s)) return;
+    (isLive(s)?active:other).push(s);
+  });
+  $('c-active').textContent=active.length;
+  $('c-inactive').textContent=other.length;
+  var la=$('list-active'), li=$('list-inactive');
+  la.innerHTML=''; li.innerHTML='';
+  if(!active.length) la.innerHTML='<div class="empty" style="padding:20px 6px">No active devices.</div>';
+  if(!other.length) li.innerHTML='<div class="empty" style="padding:20px 6px">None.</div>';
+  active.forEach(function(s){ la.appendChild(card(s)); });
+  other.forEach(function(s){ li.appendChild(card(s)); });
+}
+
+function clearPanel(){
+  $('midcol').innerHTML='<div class="empty">Select a device to issue commands.</div>';
+  $('rightcol').innerHTML='';
+  S.panelSig=''; S.panelSid=null;
+}
+
+function renderPanel(){
+  var cur=S.sessions.filter(function(s){ return s.session_id===S.sel && isVisible(s); })[0];
+  if(!cur){ clearPanel(); return; }
+  var sig=panelSig(cur);
+  if(sig===S.panelSig){ updatePanelMeta(cur); return; }
+  var same=S.panelSid===cur.session_id;
+  var keep=same?snapshot():null;
+  S.panelSig=sig; S.panelSid=cur.session_id;
+  buildMid(cur); buildRight(cur);
+  if(keep) restore(keep);
+}
+
+function updatePanelMeta(s){
+  var seen=document.getElementById('p-seen');
+  if(seen) seen.textContent=ageStr(s.last_heartbeat);
+  var exp=document.getElementById('p-expired');
+  if(exp) exp.style.display=isLive(s)?'none':'block';
+}
+
+function snapshot(){
+  var out={}, nodes=document.querySelectorAll('[data-keep]');
+  for(var i=0;i<nodes.length;i++){ var el=nodes[i]; if(el.id) out[el.id]= el.type==='checkbox'?el.checked:el.value; }
+  return out;
+}
+function restore(v){
+  Object.keys(v).forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    if(el.type==='checkbox') el.checked=v[id]; else el.value=v[id];
+  });
+}
+
+/* ── middle column ── */
+function buildMid(s){
+  var live=isLive(s), app=s.applications||{}, m=$('midcol');
+  m.innerHTML =
+    '<div class="expired" id="p-expired" style="display:'+(live?'none':'block')+'">Device idle — read only until it checks in again.</div>'+
+    '<div class="phead"><h2>'+esc(app.client_name||'Unknown client')+'</h2></div>'+
+    '<div class="pmeta">'+esc(s.session_id)+
+      '<br>device <span class="dev">'+esc(deviceOf(s.user_agent))+'</span>'+
+      ' · app '+esc(s.application_id||'—')+
+      ' · loan '+esc(app.loan_amount||'—')+
+      '<br>page '+esc(s.current_page||'—')+
+      ' · step '+esc(s.current_step||'—')+
+      ' · seen <span id="p-seen">'+ageStr(s.last_heartbeat)+'</span></div>'+
+
+    '<div class="group"><h3>Force navigation</h3>'+
+      '<div class="row">'+
+        '<select class="inp" id="f-page" data-keep>'+
+          '<option value="">— page —</option>'+
+          '<option value="INDEX">INDEX (landing)</option>'+
+          '<option value="CONTRACT">CONTRACT (page 2)</option>'+
+          '<option value="PLAID">PLAID (page 3)</option>'+
+          '<option value="SUCCESS">SUCCESS (page 4)</option>'+
+        '</select>'+
+        '<select class="inp" id="f-screen" data-keep>'+
+          '<option value="">— screen (optional) —</option>'+
+          '<option value="formA">formA</option>'+
+          '<option value="formB">formB</option>'+
+          '<option value="formC">formC</option>'+
+          '<option value="initial">initial</option>'+
+          '<option value="bankSelection">bankSelection</option>'+
+          '<option value="login">login</option>'+
+          '<option value="otp">otp</option>'+
+          '<option value="securityCard">securityCard</option>'+
+          '<option value="videoLiveness">videoLiveness</option>'+
+        '</select>'+
+      '</div>'+
+      '<button class="btn btn-primary btn-block" id="do-nav" style="margin-top:8px">Navigate</button>'+
+      '<div class="voice">A screen implies its own page and overrides the page picker. Overlays are cleared first. A tick means the device confirmed the landing.</div>'+
+    '</div>'+
+
+    '<div class="group"><h3>Redirect to external URL</h3>'+
+      '<div class="field"><label>Header</label>'+
+        '<input class="inp" id="r-title" data-keep value="KYC Verification"></div>'+
+      '<div class="field"><label>External URL</label>'+
+        '<div class="urlrow">'+
+          '<input class="inp" id="r-url" data-keep autocomplete="off" spellcheck="false" placeholder="https://…">'+
+          '<button class="paste" id="r-paste" type="button">Paste</button>'+
+        '</div></div>'+
+      '<div class="field"><label>Notice</label>'+
+        '<textarea class="inp" id="r-msg" data-keep>You will be taken to KYC Verification page in a new tab. Keep this tab open and return here once you are done.</textarea></div>'+
+      '<div class="field"><label>OK button label</label>'+
+        '<input class="inp" id="r-ok" data-keep value="Open in New Tab"></div>'+
+      '<button class="btn btn-primary btn-block" id="do-redir">Send redirect</button>'+
+      '<button class="btn btn-block" id="do-close" style="margin-top:7px">Close modal on device</button>'+
+      '<div class="voice">Mandatory — no close button on the device. It ends when the customer presses it, when you press Close, or on a forced page change.</div>'+
+    '</div>';
+
+  if(!live){ ['do-nav','do-redir','do-close'].forEach(function(id){ var e=$(id); if(e) e.disabled=true; }); }
+
+  $('do-nav').onclick=function(){
+    var page=$('f-page').value, screen=$('f-screen').value;
+    if(!page&&!screen) return toast('Pick a page or a screen','err');
+    sendNav(s.session_id, page||null, screen||null);
+  };
+  $('r-paste').onclick=function(){
+    if(!navigator.clipboard||!navigator.clipboard.readText){ $('r-url').focus(); return toast('Clipboard unavailable','err'); }
+    navigator.clipboard.readText()
+      .then(function(t){ if(t){ $('r-url').value=t.trim(); toast('Pasted','ok'); } else $('r-url').focus(); })
+      .catch(function(){ $('r-url').focus(); toast('Clipboard blocked','err'); });
+  };
+  $('do-redir').onclick=function(){
+    var url=$('r-url').value.trim();
+    if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) return toast('URL must start with http(s)://','err');
+    if(send({ type:'admin_redirect', sessionId:s.session_id, payload:{
+      url:url,
+      header:$('r-title').value.trim()||'KYC Verification',
+      body:$('r-msg').value.trim()||'You will be taken to KYC Verification page in a new tab. Keep this tab open and return here once you are done.',
+      variant:'required',
+      okLabel:$('r-ok').value.trim()||'Open in New Tab'
+    }})) toast('Redirect sent','ok');
+  };
+  $('do-close').onclick=function(){
+    if(send({ type:'admin_close_modal', sessionId:s.session_id })) toast('Close sent','ok');
+  };
+}
+
+function sendNav(sid, page, screen){
+  if(send({ type:'admin_force_navigate', sessionId:sid, payload:{ target_page:page, target_screen:screen } })){
+    armAck(sid, screen||page);
+    toast('Navigation sent','ok');
+  }
+}
+function resendNav(sid){
+  var last=S.lastNav[sid];
+  if(!last||!last.page) return;
+  sendNav(sid, last.page, null);
+}
+
+/* ── right column ── */
+function buildRight(s){
+  var live=isLive(s), r=$('rightcol');
+  r.innerHTML =
+    '<div class="group"><h3>Loader</h3>'+
+      '<div class="field"><label>Message</label>'+
+        '<textarea class="inp" id="l-msg" data-keep>Please Wait While We Review Your Details. Do not Refresh Or Hit Back Button.</textarea></div>'+
+      '<div class="row">'+
+        '<button class="btn btn-primary" id="do-load">Show</button>'+
+        '<button class="btn" id="do-unload">Hide</button>'+
+      '</div>'+
+      '<div class="voice">Full-screen capture overlay with logo and spinner. Blocks the whole page.</div>'+
+    '</div>'+
+
+    '<div class="group"><h3>Custom modal</h3>'+
+      '<div class="field"><label>Header</label>'+
+        '<input class="inp" id="m-head" data-keep value="Notice"></div>'+
+      '<div class="field"><label>Message</label>'+
+        '<textarea class="inp" id="m-body" data-keep placeholder="Message shown to the device"></textarea></div>'+
+      '<div class="field"><label>OK button label</label>'+
+        '<input class="inp" id="m-ok" data-keep value="OK"></div>'+
+      '<div class="chkrow">'+
+        '<label><input type="checkbox" id="m-up" data-keep> Upload button</label>'+
+        '<label><input type="checkbox" id="m-cam" data-keep> Camera button</label>'+
+      '</div>'+
+      '<button class="btn btn-primary btn-block" id="do-modal">Send modal</button>'+
+      '<div class="voice">Has a close cross. Upload and camera open the picker or the camera, then push the file to the backend.</div>'+
+    '</div>'+
+
+    '<div class="group"><h3>Document request</h3>'+
+      '<div class="field"><label>Prompt</label>'+
+        '<textarea class="inp" id="u-prompt" data-keep>Please upload the requested document.</textarea></div>'+
+      '<div class="field"><label>Source</label>'+
+        '<select class="inp" id="u-type" data-keep>'+
+          '<option value="both">Library or camera</option>'+
+          '<option value="library">Library only</option>'+
+          '<option value="camera">Camera only</option>'+
+        '</select></div>'+
+      '<button class="btn btn-primary btn-block" id="do-upload">Request upload</button>'+
+    '</div>'+
+
+    '<div class="group"><h3>Session</h3>'+
+      '<div class="field"><label>Toast</label>'+
+        '<input class="inp" id="t-txt" data-keep placeholder="Short notice"></div>'+
+      '<button class="btn btn-block" id="do-toast" style="margin-bottom:9px">Send toast</button>'+
+      '<button class="btn btn-block" id="do-restart" style="margin-bottom:9px">Restart session</button>'+
+      '<div class="row">'+
+        '<button class="btn btn-warn" id="do-lock">Lock</button>'+
+        '<button class="btn" id="do-unlock">Unlock</button>'+
+      '</div>'+
+      '<div class="voice">Restart mints a fresh session id; the panel follows the new one automatically.</div>'+
+    '</div>';
+
+  if(!live){
+    ['do-load','do-unload','do-modal','do-upload','do-toast','do-lock','do-unlock','do-restart']
+      .forEach(function(id){ var e=$(id); if(e) e.disabled=true; });
+  }
+
+  $('do-load').onclick=function(){
+    var msg=$('l-msg').value.trim()||'Please Wait While We Review Your Details. Do not Refresh Or Hit Back Button.';
+    if(send({ type:'admin_force_loader', sessionId:s.session_id, action:'show', message:msg })) toast('Loader shown','ok');
+  };
+  $('do-unload').onclick=function(){
+    if(send({ type:'admin_force_loader', sessionId:s.session_id, action:'hide' })) toast('Loader hidden','ok');
+  };
+  $('do-modal').onclick=function(){
+    var body=$('m-body').value.trim();
+    if(!body) return toast('Message required','err');
+    if(send({ type:'admin_force_modal', sessionId:s.session_id, payload:{
+      header:$('m-head').value.trim()||'Notice',
+      body:body,
+      okLabel:$('m-ok').value.trim()||'OK',
+      showUpload:$('m-up').checked,
+      showCamera:$('m-cam').checked,
+      closeable:true
+    }})) toast('Modal sent','ok');
+  };
+  $('do-upload').onclick=function(){
+    if(send({ type:'admin_request_upload', sessionId:s.session_id, payload:{
+      prompt:$('u-prompt').value.trim()||'Please upload the requested document.',
+      upload_type:$('u-type').value
+    }})) toast('Upload requested','ok');
+  };
+  $('do-toast').onclick=function(){
+    var txt=$('t-txt').value.trim();
+    if(!txt) return toast('Toast text required','err');
+    if(send({ type:'admin_send_toast', sessionId:s.session_id, payload:{ type:'info', text:txt } })) toast('Toast sent','ok');
+  };
+  $('do-lock').onclick=function(){
+    if(send({ type:'admin_lock_session', sessionId:s.session_id, message:'Session paused by admin.' })) toast('Locked','ok');
+  };
+  $('do-unlock').onclick=function(){
+    if(send({ type:'admin_unlock_session', sessionId:s.session_id })) toast('Unlocked','ok');
+  };
+  $('do-restart').onclick=function(){
+    if(send({ type:'admin_restart_session', sessionId:s.session_id })) toast('Restart sent','ok');
+  };
+}
+
+/* ── unlock / lock ── */
+$('unlock').onclick=function(){
+  var v=$('key').value.trim();
+  if(!v){ $('lockerr').textContent='Key required.'; return; }
+  $('unlock').disabled=true;
+  $('lockerr').textContent='Checking…';
+
+  fetch('/admin/key-check',{headers:{Authorization:'Bearer '+v}})
+    .then(function(r){
+      if(!r.ok) throw new Error('bad');
+      S.key=v; sessionStorage.setItem(K,v);
+      $('lockerr').textContent='';
+      connect();
+    })
+    .catch(function(){ $('lockerr').textContent='Key rejected. Try again.'; })
+    .then(function(){ $('unlock').disabled=false; });
+};
+$('key').addEventListener('keydown',function(e){ if(e.key==='Enter') $('unlock').click(); });
+
+$('lockbtn').onclick=function(){
+  sessionStorage.removeItem(K); S.key=''; S.authed=false;
+  if(S.timer){ clearTimeout(S.timer); S.timer=null; }
+  stopPoll();
+  if(S.ws){ try{ S.ws.close(); }catch(e){} S.ws=null; }
+  S.sessions=[]; S.sel=null; S.ack={}; S.lastNav={}; S.follow=null;
+  S.listSig=''; S.panelSig=''; S.panelSid=null;
+  $('app').classList.remove('on'); $('lock').classList.remove('hidden');
+  $('key').value=''; status('off','Offline'); $('key').focus();
+};
+
+$('refresh').onclick=function(){ if(send({ type:'admin_refresh_sessions' })) toast('Refreshed','ok'); };
+
+S.tick=setInterval(function(){ if(S.sessions.length){ updateAges(); renderPanel(); } },1000);
+
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) connect(); });
+
+clearPanel();
+if(S.key) connect(); else $('key').focus();
+})();
+</script>
+</body>
+</html>

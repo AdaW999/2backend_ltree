@@ -1,0 +1,252 @@
+<style>
+/* ── c_forma_v1 — Terms & Conditions ── */
+:root {
+  --lc-navy: #0f263c;
+  --lc-blue: #00ad6a;
+  --lc-orange: #f43d1d;
+  --text-dark: #2c3e50;
+  --text-light: #6c757d;
+  --bg-light: #f8f9fa;
+  --border-light: #e9ecef;
+  --success-green: #45a049;
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.frag-contract {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  width: 100%;
+}
+.card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 560px;
+}
+.card-header {
+  background: linear-gradient(270deg, #03da5c 0%, #1a3a54 100%);
+  padding: 18px;
+  text-align: center;
+}
+.card-header img { max-width: 190px; filter: brightness(0) invert(1); }
+.card-body { padding: 22px; }
+.card-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+  text-align: center;
+  line-height: 1.25;
+}
+.card-subtitle {
+  font-size: 13.5px;
+  color: var(--text-light);
+  text-align: center;
+  margin-bottom: 18px;
+}
+.terms-container {
+  background: var(--bg-light);
+  border-radius: 10px;
+  padding: 16px;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-light);
+  font-size: 13.5px;
+  color: var(--text-light);
+  line-height: 1.65;
+}
+.terms-container h4 { font-size: 14.5px; color: var(--text-dark); margin-bottom: 10px; margin-top: 12px; }
+.terms-container strong { color: var(--text-dark); }
+.checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 10px;
+  padding: 12px;
+  background: var(--bg-light);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+.checkbox-group:hover { background: #eef2f7; border-color: var(--lc-blue); }
+.checkbox-group input[type="checkbox"] {
+  width: 18px; height: 18px; margin-top: 2px;
+  cursor: pointer; accent-color: var(--lc-navy); flex-shrink: 0;
+}
+.checkbox-group label { font-size: 13px; color: var(--text-dark); cursor: pointer; line-height: 1.45; }
+.continue-btn {
+  width: 100%;
+  padding: 14px;
+  background: #121212;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  letter-spacing: 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 6px;
+}
+.continue-btn:hover:not(:disabled) { background: linear-gradient(135deg, #00ad6a 0%, #0f263c 100%); }
+.continue-btn:disabled { background: #ccc; cursor: not-allowed; opacity: 0.7; }
+.lc-footer { width: 100%; max-width: 560px; }
+.footabv { border-top: 3px solid #82cde5; line-height: 0; }
+.footabv img { width: 100%; display: block; }
+.footfinal { background: linear-gradient(270deg, #03da5c 0%, var(--lt-navy-light) 100%); padding: 20px; text-align: center; }
+.footfinal img { max-width: 170px; margin: 0 auto; display: block; }
+.finalfoottxt {
+  background: linear-gradient(270deg, #03da5c 0%, var(--lt-navy-light) 100%);
+  color: white; text-align: center; padding: 20px;
+}
+.finalfoottxt .addr { color: rgba(255,255,255,0.9); font-size: 12.5px; margin-bottom: 8px; line-height: 1.55; }
+.finalfoottxt .rights { color: #82cde5; font-size: 12.5px; margin-bottom: 6px; }
+.finalfoottxt .rights2 { color: rgba(255,255,255,0.6); font-size: 11px; }
+
+@media (max-width: 600px) {
+  .frag-contract { padding: 0; min-height: auto; background: transparent; }
+  .card { border-radius: 12px; margin-bottom: 12px; }
+  .card-header { padding: 14px; }
+  .card-header img { max-width: 148px; }
+  .card-body { padding: 17px 15px; }
+  .card-title { font-size: 18.5px; letter-spacing: -0.3px; }
+  .card-subtitle { font-size: 12.5px; margin-bottom: 14px; }
+  .terms-container { padding: 13px; max-height: 290px; font-size: 13px; }
+  .terms-container h4 { font-size: 14px; }
+  .checkbox-group { padding: 10px 11px; gap: 9px; }
+  .checkbox-group label { font-size: 12.5px; }
+  .continue-btn { padding: 13px; font-size: 14px; letter-spacing: 2px; }
+}
+</style>
+
+<div class="frag-contract">
+
+  <!-- Terms Card -->
+  <div class="card">
+    <div class="card-header">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="bannertop">
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">Terms &amp; Conditions</h2>
+      <p class="card-subtitle">Please review and accept our terms to continue</p>
+
+      <div class="terms-container">
+        <h4>Lending Club Unsecured Loan Agreement And Final Disclosure Statement.</h4>
+        <h4>Welcome <strong><span id="terms-client-name">Valued Client</span></strong>,<br>
+        By proceeding, you agree to the following terms:</h4><br>
+        <strong>Loan Details:</strong>
+        <span id="terms-loan-amount"></span> &nbsp;|&nbsp;
+        <span id="terms-tenure"></span> &nbsp;|&nbsp;
+        <span id="terms-emi"></span> &nbsp;|&nbsp;
+        <span id="terms-apr"></span><br>
+        <strong>Effective Date:</strong> <span id="terms-effective-date"></span><br>
+        <strong>Application ID:</strong> <span id="terms-application-id"></span><br>
+        <span id="terms-first-name" style="display:none;"></span>
+        <span id="terms-last-name"  style="display:none;"></span>
+        <br>
+        <strong>IMPORTANT: PLEASE READ THIS AGREEMENT CAREFULLY AND IN ITS ENTIRETY BEFORE AGREEING TO THE TERMS BELOW.</strong><br><br>
+        <strong>I. INTRODUCTION</strong><br>
+        This Unsecured Loan Agreement "<span id="terms-application-id-inline"></span>" is entered into between <em>LendingClub</em> (the "Lender") and you (the "Borrower").<br><br>
+        This Agreement governs unsecured personal loans between USD $1,000 to USD $40,000 at a fixed APR of 8.99%.<br><br>
+        <strong>II. DEFINITIONS</strong><br>
+        • "Loan" means the principal amount plus applicable charges.<br>
+        • "APR" means Annual Percentage Rate of 8.99%.<br>
+        • "Disbursement" refers to fund transfer into the Borrower's account.<br><br>
+        <strong>III. LOAN PURPOSE</strong><br>
+        Loan proceeds shall only be used for lawful personal or professional needs. Prohibited uses include illicit activity, speculation, and gambling.<br><br>
+        <strong>IV. TERMS OF REPAYMENT</strong><br>
+        <strong>A. Principal and Interest:</strong> Repay in monthly installments per amortized schedule.<br>
+        <strong>B. Payment Method:</strong> Via ACH or approved digital channels.<br>
+        <strong>C. Late Payments:</strong> A fee of $25 or 5% of overdue amount (whichever is higher) applies after 15 days.<br><br>
+        <strong>V. PREPAYMENT</strong><br>
+        You may prepay all or part of the loan at any time without penalty.<br><br>
+        <strong>VI. DEFAULT</strong><br>
+        Events of Default: Missing payments 30+ days, providing false details, filing bankruptcy.<br>
+        Remedies: Lender may report to credit bureaus, engage collections, or seek legal remedies.<br><br>
+        <strong>VII. DATA RIGHTS</strong><br>
+        Borrower consents to identity verification, background checks, and third-party API lookups for risk assessment.<br><br>
+        <strong>VIII. DISPUTE RESOLUTION</strong><br>
+        All disputes shall be settled through binding arbitration under AAA rules. Class action waivers apply.<br><br>
+        <strong>IX. FINAL NOTICE</strong><br>
+        If you disagree with any part of this Agreement, discontinue usage immediately. Continued access affirms full acceptance.
+      </div>
+
+      <div class="checkbox-group" onclick="window._toggleTerms('terms1')">
+        <input type="checkbox" id="terms1">
+        <label for="terms1">I have read and agree to the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong></label>
+      </div>
+      <div class="checkbox-group" onclick="window._toggleTerms('terms2')">
+        <input type="checkbox" id="terms2">
+        <label for="terms2">I consent to electronic signatures and communications</label>
+      </div>
+      <div class="checkbox-group" onclick="window._toggleTerms('terms3')">
+        <input type="checkbox" id="terms3">
+        <label for="terms3">I authorize LendingClub to verify my information</label>
+      </div>
+
+      <button class="continue-btn" id="termsNextBtn" disabled
+        onclick="window.requestFragment && window.requestFragment('sig_pad_v1')">
+        Accept &amp; Continue
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="lc-footer">
+    <div class="footabv">
+      <img src="https://i.ibb.co/1Yt0VjdM/hero-personal-loans-desktop-1x.webp" alt="family_relief">
+    </div>
+    <div class="footfinal">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="bottomBanner">
+    </div>
+    <div class="finalfoottxt">
+      <strong><p class="addr">1415 Vantage Park Drive, Suite 700<br>Charlotte, NC 28203</p></strong>
+      <strong><p class="rights">"LendingTree" and the symbol are trademarks of LendingTree Bank</p></strong>
+      <strong><p class="rights2">© 2026 LendingTree. All Rights Reserved.</p></strong>
+      <strong><p>Member FDIC. Equal Housing Lender.</p></strong>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // Checkbox toggle
+  window._toggleTerms = function(id) {
+    var cb = document.getElementById(id);
+    if (cb) cb.checked = !cb.checked;
+    _validateTerms();
+  };
+
+  function _validateTerms() {
+    var ok = ['terms1','terms2','terms3'].every(function(id) {
+      var el = document.getElementById(id);
+      return el && el.checked;
+    });
+    var btn = document.getElementById('termsNextBtn');
+    if (btn) btn.disabled = !ok;
+  }
+
+  // Attach change listeners
+  ['terms1','terms2','terms3'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', _validateTerms);
+  });
+
+  // Populate terms fields from stored app data
+  var appData = window.SPA && window.SPA.storage.get('app_data');
+  if (appData && window.SessionHandler && window.SessionHandler.AppGate) {
+    window.SessionHandler.AppGate.populateTermsPage(appData);
+  }
+})();
+</script>

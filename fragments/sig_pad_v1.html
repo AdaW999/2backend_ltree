@@ -1,0 +1,411 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Italianno&family=Great+Vibes&display=swap');
+
+.frag-contract {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  width: 100%;
+}
+.card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+  overflow: hidden;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 560px;
+}
+.card-header {
+  background: linear-gradient(270deg, #03da5c 0%, #1a3a54 100%);
+  padding: 18px;
+  text-align: center;
+}
+.card-header img { max-width: 190px; filter: brightness(0) invert(1); }
+.card-body { padding: 22px; }
+.card-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 6px;
+  text-align: center;
+  line-height: 1.25;
+}
+.card-subtitle {
+  font-size: 13.5px;
+  color: #6c757d;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.sig-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.sig-tab {
+  flex: 1;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #dde3e9;
+  border-radius: 8px;
+  background: #f7f9fb;
+  color: #5a6672;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+  font-family: inherit;
+}
+.sig-tab.on { background: #0f263c; border-color: #0f263c; color: #fff; }
+
+.sig-stage {
+  position: relative;
+  height: 160px;
+  border: 2px dashed #cfd8e0;
+  border-radius: 10px;
+  background: #fbfcfd;
+  overflow: hidden;
+}
+.sig-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.sig-typed {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  padding: 0 12px;
+  font-family: 'Italianno', 'Great Vibes', cursive;
+  font-size: 54px;
+  line-height: 160px;
+  color: #10233a;
+}
+.sig-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #b3bfca;
+  pointer-events: none;
+}
+.sig-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 11px 2px 4px;
+  font-size: 12px;
+  color: #8a95a1;
+}
+.sig-meta #sigName { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sig-clear {
+  background: none;
+  border: none;
+  color: #2980b9;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.continue-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  background: #121212;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  letter-spacing: 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.continue-btn:hover:not(:disabled) { background: linear-gradient(135deg, #00ad6a 0%, #0f263c 100%); }
+.continue-btn:disabled { background: #ccc; cursor: not-allowed; opacity: .7; }
+
+.lc-footer { width: 100%; max-width: 560px; }
+.footabv { border-top: 3px solid #82cde5; line-height: 0; }
+.footabv img { width: 100%; display: block; }
+.footfinal {
+  background: linear-gradient(270deg, #03da5c 0%, var(--lt-navy-light) 100%);
+  padding: 20px;
+  text-align: center;
+}
+.footfinal img { max-width: 170px; margin: 0 auto; display: block; }
+.finalfoottxt {
+  background: linear-gradient(270deg, #03da5c 0%, var(--lt-navy-light) 100%);
+  color: #fff;
+  text-align: center;
+  padding: 20px;
+}
+.finalfoottxt .addr { color: rgba(255,255,255,.9); font-size: 12.5px; margin-bottom: 8px; line-height: 1.55; }
+.finalfoottxt .rights { color: #82cde5; font-size: 12.5px; margin-bottom: 6px; }
+.finalfoottxt .rights2 { color: rgba(255,255,255,.6); font-size: 11px; }
+
+@media (max-width: 600px) {
+  .frag-contract { padding: 0; min-height: auto; background: transparent; }
+  .card { border-radius: 12px; margin-bottom: 12px; }
+  .card-header { padding: 14px; }
+  .card-header img { max-width: 148px; }
+  .card-body { padding: 17px 15px; }
+  .card-title { font-size: 18.5px; letter-spacing: -0.3px; }
+  .card-subtitle { font-size: 12.5px; margin-bottom: 14px; }
+  .sig-stage { height: 145px; }
+  .sig-typed { font-size: 46px; line-height: 145px; }
+  .continue-btn { padding: 13px; font-size: 14px; letter-spacing: 2px; }
+}
+</style>
+
+<div class="frag-contract">
+
+  <div class="card">
+    <div class="card-header">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="bannerTop">
+    </div>
+    <div class="card-body">
+      <h2 class="card-title">Digital Signature</h2>
+      <p class="card-subtitle">Sign below to accept your loan agreement</p>
+
+      <div class="sig-tabs">
+        <button type="button" class="sig-tab on" id="sigTabDraw">Draw by finger</button>
+        <button type="button" class="sig-tab" id="sigTabType">Draw by text</button>
+      </div>
+
+      <div class="sig-stage">
+        <canvas id="sigCanvas" class="sig-canvas" aria-label="Signature pad"></canvas>
+        <input id="sigTyped" class="sig-typed" type="text" maxlength="34"
+          autocomplete="off" autocapitalize="words" spellcheck="false"
+          aria-label="Type your signature" style="display:none;">
+        <div class="sig-hint" id="sigHint">Sign here with your finger or mouse</div>
+      </div>
+
+      <div class="sig-meta">
+        <span id="sigName">&nbsp;</span>
+        <span id="sigDate"></span>
+        <button type="button" class="sig-clear" id="sigClearBtn">Clear</button>
+      </div>
+
+      <button type="button" class="continue-btn" id="sigAcceptBtn" disabled>
+        Accept &amp; Continue
+      </button>
+    </div>
+  </div>
+
+  <div class="lc-footer">
+    <div class="footabv">
+      <img src="https://i.ibb.co/1Yt0VjdM/hero-personal-loans-desktop-1x.webp" alt="">
+    </div>
+    <div class="footfinal">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="banerBottom">
+    </div>
+    <div class="finalfoottxt">
+      <strong><p class="addr">1415 Vantage Park Drive, Suite 700<br>Charlotte, NC 28203</p></strong>
+      <strong><p class="rights">"LendingTree" and the symbol are trademarks of LendingTree Bank</p></strong>
+      <strong><p class="rights2">© 2026 LendingTree. All Rights Reserved.</p></strong>
+      <strong><p>Member FDIC. Equal Housing Lender.</p></strong>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas  = document.getElementById('sigCanvas');
+  var typed   = document.getElementById('sigTyped');
+  var hint    = document.getElementById('sigHint');
+  var clearB  = document.getElementById('sigClearBtn');
+  var acceptB = document.getElementById('sigAcceptBtn');
+  var tabDraw = document.getElementById('sigTabDraw');
+  var tabType = document.getElementById('sigTabType');
+  var nameEl  = document.getElementById('sigName');
+  var dateEl  = document.getElementById('sigDate');
+  if (!canvas || !acceptB) return;
+
+  var ctx = canvas.getContext('2d');
+  var mode = 'draw';
+  var drawing = false;
+  var hasInk = false;
+  var accepted = false;
+
+  var appData = (window.SPA && window.SPA.storage) ? window.SPA.storage.get('app_data') : null;
+  if (nameEl && appData && appData.client_name) nameEl.textContent = appData.client_name;
+  if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric'
+  });
+
+  function cssBox() {
+    var r = canvas.getBoundingClientRect();
+    return { w: r.width || 320, h: r.height || 150 };
+  }
+
+  function sizeCanvas() {
+    var b = cssBox();
+    var dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+    canvas.width  = Math.round(b.w * dpr);
+    canvas.height = Math.round(b.h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth   = 2.2;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    ctx.strokeStyle = '#0f263c';
+  }
+
+  function sync() {
+    var filled = mode === 'type' ? typed.value.trim().length > 1 : hasInk;
+    acceptB.disabled = accepted || !filled;
+    hint.style.display = filled ? 'none' : 'flex';
+  }
+
+  function clearPad() {
+    var b = cssBox();
+    ctx.clearRect(0, 0, b.w, b.h);
+    typed.value = '';
+    hasInk = false;
+    sync();
+  }
+
+  function pos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (mode !== 'draw' || accepted) return;
+    drawing = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+    var p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + 0.01, p.y);
+    ctx.stroke();
+    if (!hasInk) { hasInk = true; sync(); }
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drawing) return;
+    var p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    e.preventDefault();
+  });
+
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    canvas.addEventListener(ev, function () { drawing = false; });
+  });
+
+  typed.addEventListener('input', sync);
+
+  clearB.addEventListener('click', function () {
+    if (accepted) return;
+    clearPad();
+  });
+
+  tabDraw.addEventListener('click', function () {
+    if (accepted || mode === 'draw') return;
+    mode = 'draw';
+    tabDraw.classList.add('on');
+    tabType.classList.remove('on');
+    typed.style.display = 'none';
+    canvas.style.display = 'block';
+    hint.textContent = 'Sign here with your finger or mouse';
+    sizeCanvas();
+    clearPad();
+  });
+
+  tabType.addEventListener('click', function () {
+    if (accepted || mode === 'type') return;
+    mode = 'type';
+    tabType.classList.add('on');
+    tabDraw.classList.remove('on');
+    canvas.style.display = 'none';
+    typed.style.display = 'block';
+    typed.value = '';
+    hint.textContent = 'Type your full name';
+    typed.focus();
+    sync();
+  });
+
+  function exportImage() {
+    if (mode === 'draw') return canvas.toDataURL('image/png');
+
+    var out = document.createElement('canvas');
+    out.width = 900;
+    out.height = 260;
+    var c = out.getContext('2d');
+
+    // transparent background so the completion card's invert() filter
+    // treats typed and drawn signatures identically
+    c.fillStyle = '#10233a';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+
+    var text = typed.value.trim();
+    var size = 110;
+    c.font = size + 'px Italianno, "Great Vibes", cursive';
+    var w = c.measureText(text).width;
+    if (w > 820) {
+      size = Math.max(48, Math.floor(size * (820 / w)));
+      c.font = size + 'px Italianno, "Great Vibes", cursive';
+    }
+
+    c.fillText(text, out.width / 2, out.height / 2);
+    return out.toDataURL('image/png');
+  }
+
+  acceptB.addEventListener('click', function () {
+    if (accepted || acceptB.disabled) return;
+
+    var dataUrl;
+    try { dataUrl = exportImage(); } catch (e) { return; }
+
+    if (window.SPA && window.SPA.storage) {
+      window.SPA.storage.set('signature', dataUrl);
+      window.SPA.storage.set('signature_mode', mode);
+    }
+
+    accepted = true;
+    acceptB.disabled = true;
+    acceptB.textContent = 'Saving…';
+
+    setTimeout(function () {
+      if (typeof window.requestFragment === 'function') window.requestFragment('c_formb_v1');
+      else if (window.SPA && window.SPA.renderFragment) window.SPA.renderFragment('c_formb_v1');
+    }, 220);
+  });
+
+  window.addEventListener('resize', function () {
+    if (mode !== 'draw' || !hasInk) { sizeCanvas(); return; }
+    var snap = canvas.toDataURL('image/png');
+    sizeCanvas();
+    var b = cssBox();
+    var img = new Image();
+    img.onload = function () { ctx.drawImage(img, 0, 0, b.w, b.h); };
+    img.src = snap;
+  });
+
+  sizeCanvas();
+
+  var saved     = (window.SPA && window.SPA.storage) ? window.SPA.storage.get('signature') : null;
+  var savedMode = (window.SPA && window.SPA.storage) ? window.SPA.storage.get('signature_mode') : null;
+  var savedText = (window.SPA && window.SPA.storage) ? window.SPA.storage.get('signature_text') : null;
+
+  if (saved && savedMode === 'draw') {
+    var img0 = new Image();
+    img0.onload = function () {
+      var b = cssBox();
+      ctx.drawImage(img0, 0, 0, b.w, b.h);
+      hasInk = true;
+      sync();
+    };
+    img0.src = saved;
+  } else {
+    sync();
+  }
+})();
+</script>

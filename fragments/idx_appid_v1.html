@@ -1,0 +1,249 @@
+<style>
+/* ── idx_appid_v1 — landing, light theme + hyper CTA ────────── */
+.frag-landing{
+  display:flex;justify-content:center;align-items:flex-start;
+  background:#eef2f5;min-height:100vh;width:100%;
+}
+.wrapper-landing{
+  width:100%;max-width:600px;background:#fff;
+  overflow:hidden;position:relative;min-height:100vh;
+  box-shadow:0 0 50px rgba(15,38,60,.10);
+}
+
+/* header — pale mint band, same treatment as the contract page */
+.topbanner{
+  width:100%;display:flex;justify-content:center;align-items:center;
+  padding:3px 0 26px;
+  border-bottom:1px solid #e2efe8;
+}
+.topbanner img{max-width:225px;height:auto}
+
+/* headline */
+.midcontent{padding:4px 0 30px;text-align:center;background:#fff}
+.thank{
+  font-size:38px;font-weight:600;color:#0f263c;margin:0 0 12px;letter-spacing:.2px;
+  position:relative;display:inline-block;font-family:'Playfair Display',Georgia,serif;
+}
+.thank::after{
+  content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+  width:64px;height:3px;background:#f43d1d;border-radius:2px;
+}
+.us{
+  font-size:15px;font-weight:700;color:#00a862;margin:18px 0 0;
+  letter-spacing:3.2px;text-transform:uppercase;font-family:'Raleway',sans-serif;
+}
+.silvie2{height:4px;background:linear-gradient(90deg,#00ad6a,#4ade80);width:100%}
+
+/* ── hero carousel — rounded card, bright images ────────────── */
+.hero-wrap{padding:22px 18px 26px;background:#fff}
+.footbanner{
+  position:relative;width:100%;height:330px;overflow:hidden;border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#dfe7ee;
+  box-shadow:0 12px 30px rgba(15,38,60,.14);
+  row-gap: 50px;
+}
+.slides{position:absolute;inset:0;z-index:0}
+.slide{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:0;transform:scale(1.02);transition:opacity 1.1s ease;
+  will-change:opacity,transform;
+}
+.slide.is-active{opacity:1;animation:kenburns 7s ease-out forwards}
+.slide::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(15,38,60,.30) 0%,rgba(15,38,60,.64) 100%);
+}
+@keyframes kenburns{from{transform:scale(1.02)}to{transform:scale(1.15)}}
+
+.action{
+  position:relative;z-index:2;text-align:center;padding:0 24px;margin:0 0 24px;
+  font-size:22px;font-weight:1000;color:#fff;line-height:1.42;
+  text-shadow:0 2px 10px rgba(0,0,0,.5);font-family:'Raleway',sans-serif;
+  
+}
+
+/* ── hyper CTA ──────────────────────────────────────────────── */
+.btn{position:relative;z-index:3;display:flex;justify-content:center}
+#signbtn{
+  position:relative;display:inline-block;padding:18px 34px;min-width:246px;
+  border:none;border-radius:10px;cursor:pointer;overflow:hidden;
+  font-size:15.5px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;
+  color:#fff;background:#121a22;
+  box-shadow:0 10px 26px rgba(15,38,60,.34);
+  transition:transform .22s cubic-bezier(.4,0,.2,1),box-shadow .22s ease,background .25s ease;
+  animation:ctaPulse 2.8s ease-in-out infinite;
+}
+#signbtn::before{
+  content:'';position:absolute;top:0;left:-140%;width:55%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(74,222,128,.55),transparent);
+  transform:skewX(-18deg);animation:ctaShimmer 3.6s ease-in-out infinite;
+}
+#signbtn:hover{
+  transform:translateY(-2px) scale(1.03);
+  background:linear-gradient(135deg,#00ad6a,#0f263c);
+  box-shadow:0 16px 34px rgba(0,173,106,.4);
+}
+#signbtn:active{transform:translateY(0) scale(.985)}
+@keyframes ctaPulse{
+  0%,100%{box-shadow:0 10px 26px rgba(15,38,60,.30)}
+  50%{box-shadow:0 12px 32px rgba(15,38,60,.42),0 0 0 7px rgba(34,197,94,.16)}
+}
+@keyframes ctaShimmer{
+  0%,64%{left:-140%}
+  100%{left:155%}
+}
+
+/* dots */
+.dots{
+  position:absolute;bottom:15px;left:0;right:0;z-index:3;
+  display:flex;gap:8px;justify-content:center;
+}
+.dot{
+  width:7px;height:7px;border-radius:999px;border:0;padding:0;cursor:pointer;
+  background:rgba(255,255,255,.5);transition:all .3s ease;
+}
+.dot.is-active{background:#4ade80;width:22px}
+
+/* footer — light */
+.footerend{background:#f7f9fb;border-top:1px solid #e6ecf1;padding:34px 0 40px;text-align:center}
+.footerend img{max-width:195px;margin-bottom:22px}
+.footerend .addr{color:#8a95a1;font-size:13.5px;line-height:1.6;margin-bottom:16px}
+.footerend .rights{color:#9aa5b0;font-size:13px;margin-bottom:10px}
+.footerend .rights2{color:#aab4be;font-size:11.5px}
+.fdic-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:16px auto 0;padding:10px 18px;width:fit-content;
+  background:#eef3f7;border:1px solid #e0e8ef;border-radius:999px;
+}
+.fdic-row span{font-size:10.5px;color:#93a0ac;letter-spacing:.2px}
+
+@media(max-width:600px){
+  .thank{font-size:29px}
+  .us{font-size:12.5px;letter-spacing:2.4px}
+  .action{font-size:18.5px}
+  .footbanner{height:300px;border-radius:14px}
+  .hero-wrap{padding:18px 14px 22px}
+  #signbtn{padding:16px 26px;min-width:214px;font-size:14px;letter-spacing:1.9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .slide.is-active{animation:none;transform:scale(1.05)}
+  #signbtn{animation:none}
+  #signbtn::before{display:none}
+}
+</style>
+
+<div class="frag-landing">
+  <div class="wrapper-landing">
+
+    <div class="topbanner">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="LendingTree">
+    </div>
+
+    <div class="midcontent">
+      <p class="thank">Thank You</p>
+      <p class="us">For Choosing Us</p>
+    </div>
+
+    <div class="silvie2"></div>
+
+    <div class="hero-wrap">
+      <div class="footbanner">
+        <!-- slide images: swap the three URLs below for your own -->
+        <div class="slides" id="heroSlides">
+          <div class="slide is-active" style="background-image:url('https://images.unsplash.com/photo-1556761175-b413da4baf72?w=900&q=80')"></div>
+          <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80')"></div>
+          <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=900&q=80')"></div>
+        </div>
+
+        <p class="action">Complete Signing Your Loan Contract<br>And Tell Us Where Shall We Send It</p>
+
+        <div class="btn">
+          <button id="signbtn">Sign Your Contract</button>
+        </div>
+
+        <div class="dots" id="heroDots" role="tablist" aria-label="Hero slides">
+          <button class="dot is-active" aria-label="Slide 1" role="tab"></button>
+          <button class="dot" aria-label="Slide 2" role="tab"></button>
+          <button class="dot" aria-label="Slide 3" role="tab"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footerend">
+      <img src="https://i.ibb.co/rKtQ8FqK/unnamed.webp" alt="LendingTree">
+      <p class="addr">1415 Vantage Park Drive, Suite 700<br>Charlotte, NC 28203</p>
+      <p class="rights">&copy; 2026 LendingTree, LLC. All Rights Reserved.</p>
+      <p class="rights2">Member FDIC. Equal Housing Lender.</p>
+      <div class="fdic-row">
+        <span>&#127974; Member FDIC &nbsp;|&nbsp; Equal Housing Lender &nbsp;|&nbsp; NMLS #980168</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#heroSlides .slide'));
+  var dots   = Array.prototype.slice.call(document.querySelectorAll('#heroDots .dot'));
+  if (!slides.length) return;
+
+  var i = 0;
+  var timer = null;
+
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function (s, k) {
+      s.classList.toggle('is-active', k === i);
+      if (k === i) { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; }
+    });
+    dots.forEach(function (d, k) { d.classList.toggle('is-active', k === i); });
+  }
+
+  function start() {
+    stop();
+    timer = setInterval(function () {
+      if (!document.body.contains(slides[0])) { clearInterval(timer); timer = null; return; }
+      show(i + 1);
+    }, 5200);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  dots.forEach(function (d, k) {
+    d.addEventListener('click', function () { show(k); start(); });
+  });
+
+  var x0 = null;
+  var hero = document.getElementById('heroSlides');
+  hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); start(); }
+    x0 = null;
+  }, { passive: true });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
+
+  start();
+
+  function wireBtn() {
+    var btn = document.getElementById('signbtn');
+    if (!btn) return;
+    if (window.SessionHandler && window.SessionHandler.AppGate) {
+      btn.removeAttribute('onclick');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.SessionHandler.AppGate.open();
+      });
+    } else {
+      setTimeout(wireBtn, 100);
+    }
+  }
+  wireBtn();
+})();
+</script>
